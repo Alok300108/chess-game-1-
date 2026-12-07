@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grandmaster Chess — Multiplayer & AI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Mode Controls -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">♛</div>
+        <div class="brand-text">
+          <h1>Grandmaster Chess</h1>
+          <p class="subtitle">Full Rules Engine • Local Multiplayer &amp; AI</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group">
+          <label for="game-mode">Mode</label>
+          <select id="game-mode" aria-label="Game Mode">
+            <option value="ai" selected>Player vs AI</option>
+            <option value="multiplayer">Multiplayer (2P)</option>
+          </select>
+        </div>
+
+        <div class="control-group ai-only" id="difficulty-group">
+          <label for="ai-difficulty">AI Level</label>
+          <select id="ai-difficulty" aria-label="AI Difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div class="control-group ai-only" id="player-color-group">
+          <label for="player-color">Play As</label>
+          <select id="player-color" aria-label="Player Color">
+            <option value="w" selected>White</option>
+            <option value="b">Black</option>
+          </select>
+        </div>
+
+        <button id="sound-toggle-btn" class="icon-btn" type="button" title="Toggle Sound Effects" aria-pressed="true">
+          🔊 Sound
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content: Chessboard + Sidebar -->
+    <main class="main-layout">
+      <!-- Left Column: Players & Board -->
+      <section class="board-section" aria-label="Chessboard Area">
+        <!-- Top Player Bar (Black by default, White when flipped) -->
+        <div class="player-card" id="top-player-card">
+          <div class="player-identity">
+            <span class="player-avatar black-avatar" id="top-avatar">♚</span>
+            <div>
+              <div class="player-name" id="top-player-name">AI Engine (Black)</div>
+              <div class="player-meta" id="top-player-meta">Waiting</div>
+            </div>
+          </div>
+          <div class="captured-strip">
+            <div class="captured-pieces" id="top-captured" aria-label="Pieces captured by top player"></div>
+            <span class="material-badge hidden" id="top-advantage"></span>
+          </div>
+        </div>
+
+        <!-- Board Frame with Coordinates -->
+        <div class="board-frame" id="board-frame">
+          <div class="coords-ranks" id="coords-ranks" aria-hidden="true">
+            <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+          </div>
+
+          <!-- 8x8 Chessboard built in HTML -->
+          <div class="chessboard" id="chessboard" role="grid" aria-label="Chessboard">
+            <!-- Row 0 (Rank 8) -->
+            <div class="square light" data-row="0" data-col="0" data-coord="a8" role="gridcell" aria-label="a8"></div>
+            <div class="square dark"  data-row="0" data-col="1" data-coord="b8" role="gridcell" aria-label="b8"></div>
+            <div class="square light" data-row="0" data-col="2" data-coord="c8" role="gridcell" aria-label="c8"></div>
+            <div class="square dark"  data-row="0" data-col="3" data-coord="d8" role="gridcell" aria-label="d8"></div>
+            <div class="square light" data-row="0" data-col="4" data-coord="e8" role="gridcell" aria-label="e8"></div>
+            <div class="square dark"  data-row="0" data-col="5" data-coord="f8" role="gridcell" aria-label="f8"></div>
+            <div class="square light" data-row="0" data-col="6" data-coord="g8" role="gridcell" aria-label="g8"></div>
+            <div class="square dark"  data-row="0" data-col="7" data-coord="h8" role="gridcell" aria-label="h8"></div>
+
+            <!-- Row 1 (Rank 7) -->
+            <div class="square dark"  data-row="1" data-col="0" data-coord="a7" role="gridcell" aria-label="a7"></div>
+            <div class="square light" data-row="1" data-col="1" data-coord="b7" role="gridcell" aria-label="b7"></div>
+            <div class="square dark"  data-row="1" data-col="2" data-coord="c7" role="gridcell" aria-label="c7"></div>
+            <div class="square light" data-row="1" data-col="3" data-coord="d7" role="gridcell" aria-label="d7"></div>
+            <div class="square dark"  data-row="1" data-col="4" data-coord="e7" role="gridcell" aria-label="e7"></div>
+            <div class="square light" data-row="1" data-col="5" data-coord="f7" role="gridcell" aria-label="f7"></div>
+            <div class="square dark"  data-row="1" data-col="6" data-coord="g7" role="gridcell" aria-label="g7"></div>
+            <div class="square light" data-row="1" data-col="7" data-coord="h7" role="gridcell" aria-label="h7"></div>
+
+            <!-- Row 2 (Rank 6) -->
+            <div class="square light" data-row="2" data-col="0" data-coord="a6" role="gridcell" aria-label="a6"></div>
+            <div class="square dark"  data-row="2" data-col="1" data-coord="b6" role="gridcell" aria-label="b6"></div>
+            <div class="square light" data-row="2" data-col="2" data-coord="c6" role="gridcell" aria-label="c6"></div>
+            <div class="square dark"  data-row="2" data-col="3" data-coord="d6" role="gridcell" aria-label="d6"></div>
+            <div class="square light" data-row="2" data-col="4" data-coord="e6" role="gridcell" aria-label="e6"></div>
+            <div class="square dark"  data-row="2" data-col="5" data-coord="f6" role="gridcell" aria-label="f6"></div>
+            <div class="square light" data-row="2" data-col="6" data-coord="g6" role="gridcell" aria-label="g6"></div>
+            <div class="square dark"  data-row="2" data-col="7" data-coord="h6" role="gridcell" aria-label="h6"></div>
+
+            <!-- Row 3 (Rank 5) -->
+            <div class="square dark"  data-row="3" data-col="0" data-coord="a5" role="gridcell" aria-label="a5"></div>
+            <div class="square light" data-row="3" data-col="1" data-coord="b5" role="gridcell" aria-label="b5"></div>
+            <div class="square dark"  data-row="3" data-col="2" data-coord="c5" role="gridcell" aria-label="c5"></div>
+            <div class="square light" data-row="3" data-col="3" data-coord="d5" role="gridcell" aria-label="d5"></div>
+            <div class="square dark"  data-row="3" data-col="4" data-coord="e5" role="gridcell" aria-label="e5"></div>
+            <div class="square light" data-row="3" data-col="5" data-coord="f5" role="gridcell" aria-label="f5"></div>
+            <div class="square dark"  data-row="3" data-col="6" data-coord="g5" role="gridcell" aria-label="g5"></div>
+            <div class="square light" data-row="3" data-col="7" data-coord="h5" role="gridcell" aria-label="h5"></div>
+
+            <!-- Row 4 (Rank 4) -->
+            <div class="square light" data-row="4" data-col="0" data-coord="a4" role="gridcell" aria-label="a4"></div>
+            <div class="square dark"  data-row="4" data-col="1" data-coord="b4" role="gridcell" aria-label="b4"></div>
+            <div class="square light" data-row="4" data-col="2" data-coord="c4" role="gridcell" aria-label="c4"></div>
+            <div class="square dark"  data-row="4" data-col="3" data-coord="d4" role="gridcell" aria-label="d4"></div>
+            <div class="square light" data-row="4" data-col="4" data-coord="e4" role="gridcell" aria-label="e4"></div>
+            <div class="square dark"  data-row="4" data-col="5" data-coord="f4" role="gridcell" aria-label="f4"></div>
+            <div class="square light" data-row="4" data-col="6" data-coord="g4" role="gridcell" aria-label="g4"></div>
+            <div class="square dark"  data-row="4" data-col="7" data-coord="h4" role="gridcell" aria-label="h4"></div>
+
+            <!-- Row 5 (Rank 3) -->
+            <div class="square dark"  data-row="5" data-col="0" data-coord="a3" role="gridcell" aria-label="a3"></div>
+            <div class="square light" data-row="5" data-col="1" data-coord="b3" role="gridcell" aria-label="b3"></div>
+            <div class="square dark"  data-row="5" data-col="2" data-coord="c3" role="gridcell" aria-label="c3"></div>
+            <div class="square light" data-row="5" data-col="3" data-coord="d3" role="gridcell" aria-label="d3"></div>
+            <div class="square dark"  data-row="5" data-col="4" data-coord="e3" role="gridcell" aria-label="e3"></div>
+            <div class="square light" data-row="5" data-col="5" data-coord="f3" role="gridcell" aria-label="f3"></div>
+            <div class="square dark"  data-row="5" data-col="6" data-coord="g3" role="gridcell" aria-label="g3"></div>
+            <div class="square light" data-row="5" data-col="7" data-coord="h3" role="gridcell" aria-label="h3"></div>
+
+            <!-- Row 6 (Rank 2) -->
+            <div class="square light" data-row="6" data-col="0" data-coord="a2" role="gridcell" aria-label="a2"></div>
+            <div class="square dark"  data-row="6" data-col="1" data-coord="b2" role="gridcell" aria-label="b2"></div>
+            <div class="square light" data-row="6" data-col="2" data-coord="c2" role="gridcell" aria-label="c2"></div>
+            <div class="square dark"  data-row="6" data-col="3" data-coord="d2" role="gridcell" aria-label="d2"></div>
+            <div class="square light" data-row="6" data-col="4" data-coord="e2" role="gridcell" aria-label="e2"></div>
+            <div class="square dark"  data-row="6" data-col="5" data-coord="f2" role="gridcell" aria-label="f2"></div>
+            <div class="square light" data-row="6" data-col="6" data-coord="g2" role="gridcell" aria-label="g2"></div>
+            <div class="square dark"  data-row="6" data-col="7" data-coord="h2" role="gridcell" aria-label="h2"></div>
+
+            <!-- Row 7 (Rank 1) -->
+            <div class="square dark"  data-row="7" data-col="0" data-coord="a1" role="gridcell" aria-label="a1"></div>
+            <div class="square light" data-row="7" data-col="1" data-coord="b1" role="gridcell" aria-label="b1"></div>
+            <div class="square dark"  data-row="7" data-col="2" data-coord="c1" role="gridcell" aria-label="c1"></div>
+            <div class="square light" data-row="7" data-col="3" data-coord="d1" role="gridcell" aria-label="d1"></div>
+            <div class="square dark"  data-row="7" data-col="4" data-coord="e1" role="gridcell" aria-label="e1"></div>
+            <div class="square light" data-row="7" data-col="5" data-coord="f1" role="gridcell" aria-label="f1"></div>
+            <div class="square dark"  data-row="7" data-col="6" data-coord="g1" role="gridcell" aria-label="g1"></div>
+            <div class="square light" data-row="7" data-col="7" data-coord="h1" role="gridcell" aria-label="h1"></div>
+          </div>
+
+          <div class="coords-files" id="coords-files" aria-hidden="true">
+            <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+          </div>
+        </div>
+
+        <!-- Bottom Player Bar (White by default, Black when flipped) -->
+        <div class="player-card active-turn" id="bottom-player-card">
+          <div class="player-identity">
+            <span class="player-avatar white-avatar" id="bottom-avatar">♔</span>
+            <div>
+              <div class="player-name" id="bottom-player-name">You (White)</div>
+              <div class="player-meta" id="bottom-player-meta">Your Turn</div>
+            </div>
+          </div>
+          <div class="captured-strip">
+            <div class="captured-pieces" id="bottom-captured" aria-label="Pieces captured by bottom player"></div>
+            <span class="material-badge hidden" id="bottom-advantage"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Game State, Actions & Move History -->
+      <aside class="sidebar" aria-label="Game Controls and History">
+        <!-- Status Banner -->
+        <div class="status-panel" id="status-panel">
+          <div class="status-badge" id="status-badge">
+            <span class="turn-dot white-dot" id="turn-dot"></span>
+            <span id="status-text">White to Move</span>
+          </div>
+          <p class="status-detail" id="status-detail">Select a piece to view legal moves.</p>
+          <div class="hint-banner hidden" id="hint-banner">
+            <span class="hint-label">💡 Hint:</span>
+            <span id="hint-text"></span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions-grid">
+          <button id="new-game-btn" class="action-btn primary" type="button">
+            ↻ New Game
+          </button>
+          <button id="undo-btn" class="action-btn" type="button" disabled>
+            ↶ Undo
+          </button>
+          <button id="hint-btn" class="action-btn accent" type="button">
+            💡 Hint
+          </button>
+          <button id="flip-btn" class="action-btn" type="button">
+            ⇅ Flip Board
+          </button>
+        </div>
+
+        <!-- Move History Tracker -->
+        <section class="history-panel" aria-label="Move History">
+          <div class="history-header">
+            <h2>Move History</h2>
+            <span class="move-count" id="move-count">0 moves</span>
+          </div>
+          <div class="history-list" id="history-list">
+            <div class="history-empty" id="history-empty">No moves yet. Make the opening move!</div>
+            <table class="history-table hidden" id="history-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>White</th>
+                  <th>Black</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Visual Legend -->
+        <div class="legend-panel" aria-label="Board Visual Indicators">
+          <span class="legend-item"><i class="swatch selected-swatch"></i> Selected</span>
+          <span class="legend-item"><i class="swatch move-swatch"></i> Legal Move</span>
+          <span class="legend-item"><i class="swatch capture-swatch"></i> Capture</span>
+          <span class="legend-item"><i class="swatch last-swatch"></i> Last Move</span>
+          <span class="legend-item"><i class="swatch check-swatch"></i> Check</span>
+          <span class="legend-item"><i class="swatch hint-swatch"></i> Hint</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Pawn Promotion Modal -->
+  <div class="modal-backdrop hidden" id="promotion-modal" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
+    <div class="modal-card">
+      <h2 id="promotion-title">Promote Pawn</h2>
+      <p>Choose a piece to promote your pawn to:</p>
+      <div class="promotion-choices" id="promotion-choices">
+        <button class="promo-btn" data-piece="q" type="button" aria-label="Promote to Queen">Queen</button>
+        <button class="promo-btn" data-piece="r" type="button" aria-label="Promote to Rook">Rook</button>
+        <button class="promo-btn" data-piece="b" type="button" aria-label="Promote to Bishop">Bishop</button>
+        <button class="promo-btn" data-piece="n" type="button" aria-label="Promote to Knight">Knight</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-backdrop hidden" id="gameover-modal" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-card gameover-card">
+      <div class="gameover-trophy" id="gameover-trophy">🏆</div>
+      <h2 id="gameover-title">Checkmate!</h2>
+      <p id="gameover-message">White wins the game.</p>
+      <div class="modal-actions">
+        <button id="gameover-undo-btn" class="action-btn" type="button">↶ Undo Last Move</button>
+        <button id="gameover-new-btn" class="action-btn primary" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
